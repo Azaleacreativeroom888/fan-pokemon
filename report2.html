@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ポケモンジムリーダー一覧 — Pokémon Fan Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red:    #E63946;
+      --yellow: #FFD166;
+      --blue:   #118AB2;
+      --dark:   #1a1a2e;
+      --cream:  #FFF8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans JP", sans-serif;
+      background-color: var(--cream);
+      color: var(--dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* HEADER */
+    header { position: relative; background: var(--red); overflow: hidden; }
+    header::after {
+      content: "";
+      position: absolute; right: -80px; top: 50%; transform: translateY(-50%);
+      width: 220px; height: 220px; border-radius: 50%;
+      background: conic-gradient(#f0f0f0 0deg 180deg, #222 180deg 360deg);
+      opacity: 0.12; border: 12px solid rgba(255,255,255,0.15);
+    }
+    .header-inner {
+      max-width: 1000px; margin: auto;
+      padding: 28px 20px 18px; position: relative; z-index: 2;
+    }
+    header h1 {
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: 38px; letter-spacing: 3px;
+      color: #fff; text-shadow: 3px 3px 0 rgba(0,0,0,0.2); line-height: 1;
+    }
+    header h1 span { color: var(--yellow); }
+
+    nav { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+    nav a {
+      color: rgba(255,255,255,0.75); text-decoration: none;
+      font-size: 12px; font-weight: 700; letter-spacing: 2px;
+      padding: 5px 14px;
+      border: 1.5px solid rgba(255,255,255,0.3); border-radius: 999px;
+      transition: all 0.2s;
+    }
+    nav a:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.7); }
+
+    .redline {
+      height: 5px;
+      background: linear-gradient(90deg, var(--red), var(--yellow), var(--blue));
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1000px; margin: auto;
+      padding: 40px 20px 64px;
+      position: relative; z-index: 1;
+    }
+
+    /* PAGE TITLE */
+    .page-title {
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: 22px; letter-spacing: 2px; margin-bottom: 20px;
+    }
+
+    /* REGION NAV */
+    .region-nav {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px;
+    }
+    .region-nav a {
+      text-decoration: none; color: #888;
+      font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      padding: 6px 16px; border-radius: 999px;
+      background: #fff; border: 2px solid #e0e0e0;
+      transition: all 0.18s;
+    }
+    .region-nav a:hover { color: #fff; background: var(--red); border-color: var(--red); }
+
+    /* SECTION HEADER */
+    .section-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+      scroll-margin-top: 20px;
+    }
+    .section-header h2 {
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: 18px; letter-spacing: 1px; white-space: nowrap;
+    }
+    .section-count {
+      background: var(--dark); color: #fff;
+      font-size: 11px; font-weight: 700;
+      padding: 2px 10px; border-radius: 999px;
+    }
+    .section-line {
+      flex: 1; height: 2px;
+      background: linear-gradient(to right, #e0e0e0, transparent);
+      border-radius: 999px;
+    }
+
+    .region { margin-bottom: 48px; }
+
+    /* TYPE BADGE */
+    .t { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .t-normal   { background: #A8A878; color: #fff; }
+    .t-fire     { background: #F08030; color: #fff; }
+    .t-water    { background: #6890F0; color: #fff; }
+    .t-grass    { background: #78C850; color: #fff; }
+    .t-electric { background: #F8D030; color: #333; }
+    .t-ice      { background: #98D8D8; color: #333; }
+    .t-fighting { background: #C03028; color: #fff; }
+    .t-poison   { background: #A040A0; color: #fff; }
+    .t-ground   { background: #E0C068; color: #333; }
+    .t-flying   { background: #A890F0; color: #fff; }
+    .t-psychic  { background: #F85888; color: #fff; }
+    .t-bug      { background: #A8B820; color: #fff; }
+    .t-rock     { background: #B8A038; color: #fff; }
+    .t-ghost    { background: #705898; color: #fff; }
+    .t-dragon   { background: #7038F8; color: #fff; }
+    .t-dark     { background: #705848; color: #fff; }
+    .t-steel    { background: #B8B8D0; color: #333; }
+    .t-fairy    { background: #EE99AC; color: #fff; }
+
+    /* LEADER GRID */
+    .leader-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .leader {
+      background: #fff;
+      border: 2px solid #eee;
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 #e0e0e0;
+      overflow: hidden;
+      transition: all 0.18s;
+      animation: fadeUp 0.4s ease both;
+    }
+    .leader:hover {
+      border-color: var(--red);
+      box-shadow: 5px 5px 0 var(--red);
+      transform: translate(-3px, -3px);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* イラスト枠：画像がなければプレースホルダーが見える */
+    .leader-img {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: #f5f5f5;
+      overflow: hidden;
+    }
+    .leader-img .ph {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      font-size: 30px; color: #ddd;
+    }
+    .leader-img .ph small {
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: 9px; letter-spacing: 2px;
+    }
+    .leader-img img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.4s ease;
+    }
+    .leader:hover .leader-img img { transform: scale(1.04); }
+
+    .leader-info {
+      padding: 10px 12px 12px;
+      border-top: 2px solid #f0f0f0;
+    }
+    .leader-name {
+      font-weight: 700; font-size: 14px; margin-bottom: 6px;
+    }
+    .leader-note {
+      font-size: 11px; color: #999; margin-top: 6px; line-height: 1.5;
+    }
+
+    /* ALOLA NOTE */
+    .note-box {
+      background: #fff;
+      border: 2px solid #eee;
+      border-left: 5px solid var(--yellow);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13px; color: #777; line-height: 1.8;
+    }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; color: #aaa; font-size: 13px;
+      margin-top: 28px; padding: 8px 16px;
+      border: 2px solid #eee; border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .back-link:hover { color: var(--red); border-color: var(--red); }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 30px 20px;
+      border-top: 2px solid #eee;
+      font-size: 12px; color: #aaa;
+      position: relative; z-index: 1;
+    }
+
+    @media (max-width: 560px) {
+      .leader-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1><span>Pokémon</span> Fan Log</h1>
+    <nav>
+      <a href="index.html">HOME</a>
+      <a href="blog.html">BLOG</a>
+      <a href="gallery.html">GALLERY</a>
+      <a href="about.html">ABOUT</a>
+    </nav>
+  </div>
+</header>
+<div class="redline"></div>
+
+<div class="container">
+
+  <h2 class="page-title">ポケモンジムリーダー一覧</h2>
+
+  <!-- 地方ジャンプ（JSで自動生成） -->
+  <div class="region-nav" id="regionNav"></div>
+
+  <!-- 地方ごとのセクション（JSで自動生成） -->
+  <div id="regions"></div>
+
+  <div class="note-box">
+    アローラ地方にはポケモンジムがなく、ジムリーダーの代わりに「キャプテン」が出す「試練」に挑戦します。そのためこの一覧には含めていません。
+  </div>
+
+  <a class="back-link" href="gallery.html">← ギャラリーに戻る</a>
+
+</div>
+
+<footer>
+  <p>⚪ © Pokémon Fan Log — 好きを置いておく場所</p>
+</footer>
+
+<script>
+/* ============================================================
+   ★ イラストの載せ方 ★
+   1. このHTMLと同じ場所に「gym」フォルダを作る
+   2. その中に「リーダー名.jpg」で画像を入れる（例：gym/タケシ.jpg）
+      ※ .png / .webp でもOK
+   3. 画像がないリーダーは、自動でプレースホルダー（🎨）が表示されます
+
+   ★ リーダーを増やす・直すとき ★
+   { n: "名前", t: "タイプ" } の行をコピーして書き換える。
+   ・ファイル名を変えたいとき → file: "別の名前" を足す
+   ・ひとこと（感想など）を載せたいとき → note: "ひとこと" を足す
+============================================================ */
+const REGIONS = [
+  { id: "kanto", name: "カントー地方", leaders: [
+    { n: "タケシ", t: "いわ" },
+    { n: "カスミ", t: "みず" },
+    { n: "マチス", t: "でんき" },
+    { n: "エリカ", t: "くさ" },
+    { n: "キョウ", t: "どく" },
+    { n: "ナツメ", t: "エスパー" },
+    { n: "カツラ", t: "ほのお" },
+    { n: "サカキ", t: "じめん" },
+  ]},
+  { id: "johto", name: "ジョウト地方", leaders: [
+    { n: "ハヤト", t: "ひこう" },
+    { n: "ツクシ", t: "むし" },
+    { n: "アカネ", t: "ノーマル" },
+    { n: "マツバ", t: "ゴースト" },
+    { n: "シジマ", t: "かくとう" },
+    { n: "ミカン", t: "はがね" },
+    { n: "ヤナギ", t: "こおり" },
+    { n: "イブキ", t: "ドラゴン" },
+  ]},
+  { id: "hoenn", name: "ホウエン地方", leaders: [
+    { n: "ツツジ", t: "いわ" },
+    { n: "トウキ", t: "かくとう" },
+    { n: "テッセン", t: "でんき" },
+    { n: "アスナ", t: "ほのお" },
+    { n: "センリ", t: "ノーマル" },
+    { n: "ナギ", t: "ひこう" },
+    { n: "フウ＆ラン", t: "エスパー", file: "フウとラン" },
+    { n: "ミクリ", t: "みず" },
+    { n: "アダン", t: "みず" },
+  ]},
+  { id: "sinnoh", name: "シンオウ地方", leaders: [
+    { n: "ヒョウタ", t: "いわ" },
+    { n: "ナタネ", t: "くさ" },
+    { n: "スモモ", t: "かくとう" },
+    { n: "マキシ", t: "みず" },
+    { n: "メリッサ", t: "ゴースト" },
+    { n: "トウガン", t: "はがね" },
+    { n: "スズナ", t: "こおり" },
+    { n: "デンジ", t: "でんき" },
+  ]},
+  { id: "unova", name: "イッシュ地方", leaders: [
+    { n: "デント", t: "くさ" },
+    { n: "ポッド", t: "ほのお" },
+    { n: "コーン", t: "みず" },
+    { n: "アロエ", t: "ノーマル" },
+    { n: "アーティ", t: "むし" },
+    { n: "カミツレ", t: "でんき" },
+    { n: "ヤーコン", t: "じめん" },
+    { n: "フウロ", t: "ひこう" },
+    { n: "ハチク", t: "こおり" },
+    { n: "シャガ", t: "ドラゴン" },
+    { n: "チェレン", t: "ノーマル", note: "BW2" },
+    { n: "ホミカ", t: "どく", note: "BW2" },
+    { n: "シズイ", t: "みず", note: "BW2" },
+    { n: "アイリス", t: "ドラゴン", note: "BW2" },
+  ]},
+  { id: "kalos", name: "カロス地方", leaders: [
+    { n: "ビオラ", t: "むし" },
+    { n: "ザクロ", t: "いわ" },
+    { n: "コルニ", t: "かくとう" },
+    { n: "フクジ", t: "くさ" },
+    { n: "シトロン", t: "でんき" },
+    { n: "マーシュ", t: "フェアリー" },
+    { n: "ゴジカ", t: "エスパー" },
+    { n: "ウルップ", t: "こおり" },
+  ]},
+  { id: "galar", name: "ガラル地方", leaders: [
+    { n: "ヤロー", t: "くさ" },
+    { n: "ルリナ", t: "みず" },
+    { n: "カブ", t: "ほのお" },
+    { n: "サイトウ", t: "かくとう" },
+    { n: "オニオン", t: "ゴースト" },
+    { n: "ポプラ", t: "フェアリー" },
+    { n: "ビート", t: "フェアリー" },
+    { n: "マクワ", t: "いわ" },
+    { n: "メロン", t: "こおり" },
+    { n: "ネズ", t: "あく" },
+    { n: "マリィ", t: "あく" },
+    { n: "キバナ", t: "ドラゴン" },
+  ]},
+  { id: "paldea", name: "パルデア地方", leaders: [
+    { n: "カエデ", t: "むし" },
+    { n: "コルサ", t: "くさ" },
+    { n: "ナンジャモ", t: "でんき" },
+    { n: "ハイダイ", t: "みず" },
+    { n: "アオキ", t: "ノーマル" },
+    { n: "ライム", t: "ゴースト" },
+    { n: "リップ", t: "エスパー" },
+    { n: "グルーシャ", t: "こおり" },
+  ]},
+];
+
+const TYPE_CLASS = {
+  "ノーマル":"t-normal", "ほのお":"t-fire", "みず":"t-water", "くさ":"t-grass",
+  "でんき":"t-electric", "こおり":"t-ice", "かくとう":"t-fighting", "どく":"t-poison",
+  "じめん":"t-ground", "ひこう":"t-flying", "エスパー":"t-psychic", "むし":"t-bug",
+  "いわ":"t-rock", "ゴースト":"t-ghost", "ドラゴン":"t-dragon", "あく":"t-dark",
+  "はがね":"t-steel", "フェアリー":"t-fairy"
+};
+
+/* gym/名前.jpg → .png → .webp の順に探し、なければ画像を消してプレースホルダーを見せる */
+function makeImg(file, alt) {
+  const exts = ["jpg", "png", "webp"];
+  let i = 0;
+  const img = document.createElement("img");
+  img.alt = alt;
+  img.loading = "lazy";
+  img.onerror = () => {
+    i++;
+    if (i < exts.length) img.src = encodeURI("gym/" + file + "." + exts[i]);
+    else img.remove();
+  };
+  img.src = encodeURI("gym/" + file + "." + exts[0]);
+  return img;
+}
+
+const nav = document.getElementById("regionNav");
+const wrap = document.getElementById("regions");
+
+REGIONS.forEach(region => {
+  // ジャンプ用リンク
+  const a = document.createElement("a");
+  a.href = "#" + region.id;
+  a.textContent = region.name.replace("地方", "");
+  nav.appendChild(a);
+
+  // セクション
+  const sec = document.createElement("section");
+  sec.className = "region";
+  sec.innerHTML = `
+    <div class="section-header" id="${region.id}">
+      <h2>${region.name}</h2>
+      <span class="section-count">${region.leaders.length}</span>
+      <div class="section-line"></div>
+    </div>
+  `;
+
+  const grid = document.createElement("div");
+  grid.className = "leader-grid";
+
+  region.leaders.forEach((l, i) => {
+    const card = document.createElement("div");
+    card.className = "leader";
+    card.style.animationDelay = (i * 0.04) + "s";
+
+    const imgBox = document.createElement("div");
+    imgBox.className = "leader-img";
+    imgBox.innerHTML = `<div class="ph">🎨<small>NO IMAGE</small></div>`;
+    imgBox.appendChild(makeImg(l.file || l.n, l.n));
+
+    const info = document.createElement("div");
+    info.className = "leader-info";
+    info.innerHTML = `
+      <div class="leader-name">${l.n}</div>
+      <span class="t ${TYPE_CLASS[l.t]}">${l.t}</span>
+      ${l.note ? `<div class="leader-note">${l.note}</div>` : ""}
+    `;
+
+    card.appendChild(imgBox);
+    card.appendChild(info);
+    grid.appendChild(card);
+  });
+
+  sec.appendChild(grid);
+  wrap.appendChild(sec);
+});
+</script>
+
+</body>
+</html>
