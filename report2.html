@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ポケモンジムリーダー一覧 — Pokémon Fan Log</title>
+  <title>ポケモンジムリーダー・キャプテン一覧 — Pokémon Fan Log</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <style>
@@ -114,6 +114,7 @@
     }
 
     .region { margin-bottom: 48px; }
+    .region-desc { font-size: 13px; color: #888; line-height: 1.8; margin: -6px 0 16px; }
 
     /* TYPE BADGE */
     .t { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -256,10 +257,6 @@
   <!-- 地方ごとのセクション（JSで自動生成） -->
   <div id="regions"></div>
 
-  <div class="note-box">
-    アローラ地方にはポケモンジムがなく、ジムリーダーの代わりに「キャプテン」が出す「試練」に挑戦します。そのためこの一覧には含めていません。
-  </div>
-
   <a class="back-link" href="gallery.html">← ギャラリーに戻る</a>
 
 </div>
@@ -349,6 +346,19 @@ const REGIONS = [
     { n: "ゴジカ", t: "エスパー" },
     { n: "ウルップ", t: "こおり" },
   ]},
+  { id: "alola", name: "アローラ地方", desc: "アローラ地方にはジムがなく、ジムリーダーの代わりに「キャプテン」と「しまキング・しまクイーン」が試練・大試練を出します。", leaders: [
+    { n: "イリマ", t: "ノーマル", note: "キャプテン" },
+    { n: "スイレン", t: "みず", note: "キャプテン" },
+    { n: "カキ", t: "ほのお", note: "キャプテン" },
+    { n: "マオ", t: "くさ", note: "キャプテン" },
+    { n: "マーマネ", t: "でんき", note: "キャプテン" },
+    { n: "アセロラ", t: "ゴースト", note: "キャプテン" },
+    { n: "マツリカ", t: "フェアリー", note: "キャプテン" },
+    { n: "ハラ", t: "かくとう", note: "しまキング" },
+    { n: "ライチ", t: "いわ", note: "しまクイーン" },
+    { n: "クチナシ", t: "あく", note: "しまキング" },
+    { n: "ハプウ", t: "じめん", note: "しまクイーン" },
+  ]},
   { id: "galar", name: "ガラル地方", leaders: [
     { n: "ヤロー", t: "くさ" },
     { n: "ルリナ", t: "みず" },
@@ -418,6 +428,7 @@ REGIONS.forEach(region => {
       <span class="section-count">${region.leaders.length}</span>
       <div class="section-line"></div>
     </div>
+    ${region.desc ? `<p class="region-desc">${region.desc}</p>` : ""}
   `;
 
   const grid = document.createElement("div");
